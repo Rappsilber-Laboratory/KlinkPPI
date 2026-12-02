@@ -71,9 +71,12 @@
 .network-canvas canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .network-canvas canvas:active { cursor: grabbing; }
 .network-empty { text-align: center; font-size: .85rem; background: #f8fafc; padding: .7rem; border-radius: .5rem; }
-.network-legend { display: flex; gap: 1rem; flex-wrap: wrap; padding: .75rem 1rem 0; font-size: .7rem; color: #64748b; }
-.network-legend span { display: flex; align-items: center; gap: .3rem; }
-.network-legend i { width: .6rem; height: .6rem; border-radius: 50%; display: inline-block; }
+.network-legend { display: grid; gap: .45rem; padding: .75rem 1rem; font-size: .78rem; color: #475569; }
+.network-legend > div { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; }
+.network-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+.network-legend i { width: 1.4rem; height: 3px; border-radius: 2px; flex: none; box-shadow: 0 0 0 1px #33415533; }
+.network-legend .dot { width: .65rem; height: .65rem; border-radius: 50%; }
+.network-legend .thick { height: 5px; }
 .network-detail { display: grid; grid-template-columns: minmax(160px,.28fr) minmax(0,1fr); border-bottom: 1px solid #d9ddd8; background: #f7f6ef; font-size: .8rem; max-height: 260px; overflow: auto; }
 .network-detail-heading { padding: .8rem 1rem; border-right: 1px solid #d9ddd8; }
 .network-detail-heading span { display: block; margin-bottom: .35rem; color: #65746c; font: 500 .62rem monospace; letter-spacing: .08em; }

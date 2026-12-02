@@ -25,6 +25,8 @@ async function request(path, options = {}) {
     return data
 }
 
+const AK2_EXAMPLE_ID = 'ak2-cross-linking-example'
+
 function ResultLink({ job, retentionDays }) {
     const [copied, setCopied] = useState(false)
     const url = resultUrl(job.job_id, job.search_type)
@@ -36,7 +38,7 @@ function ResultLink({ job, retentionDays }) {
     return <div className="result-link" role="note">
         <strong>{job.pinned ? 'Example result (read-only, always available)' : 'Bookmark your result'}</strong>
         <p>{job.pinned
-            ? 'This permanent example lets you explore every result view. Load the example into the form to run your own copy.'
+            ? 'This saved example lets you explore the network, evidence, and requested results.'
             : `Your analysis keeps running on the server if you close this page. Return any time with this private link${expires ? ` until ${expires}` : ` for ${retentionDays} days`}; only people you share it with can open it.`}</p>
         <div className="result-link-row"><input readOnly value={url} aria-label="Result link" onFocus={event => event.target.select()} /><button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy link'}</button></div>
     </div>
@@ -47,6 +49,7 @@ const parseInput = (searchType, text) => searchType === 'ppi' ? parsePairs(text)
 export default function CollectionSearch({ searchType = 'batch', initialJobId = null, onJobChange = () => {} }) {
     const isPPI = searchType === 'ppi'
     const limits = useLimits()
+    const [showExamples, setShowExamples] = useState(false)
     const [loadError, setLoadError] = useState('')
     const [speciesQuery, setSpeciesQuery] = useState('')
     const [species, setSpecies] = useState(null)
@@ -229,7 +232,15 @@ export default function CollectionSearch({ searchType = 'batch', initialJobId = 
                     </div>
                     <div><label htmlFor={`${searchType}-input-type`}>Identifier type</label><select id={`${searchType}-input-type`} value={inputType} onChange={e => setInputType(e.target.value)}><option value="auto">Detect each ID (mixed list)</option><option value="UniProtKB">UniProt accession / entry name</option><option value="Gene_Name">Gene symbols</option><option value="Ensembl">Ensembl</option><option value="GeneID">NCBI GeneID</option></select><p className="collection-note">Use an explicit type when a gene symbol resembles another ID.</p></div>
                 </div>
-                <div className="collection-job-heading"><label htmlFor={inputId}>{isPPI ? `PPI list (up to ${MAX_PAIRS} pairs)` : `Gene / protein list (up to ${MAX_IDENTIFIERS} entries)`}</label><div className="collection-job-buttons"><button type="button" onClick={loadExample} disabled={busy}>Load example</button><Link className="collection-link-button" to={isPPI ? `/ppi-results/${limits.ppi_example_job_id}` : `/results/${limits.example_job_id}`}>View example result</Link></div></div>
+                <div className="collection-job-heading"><label htmlFor={inputId}>{isPPI ? `PPI list (up to ${MAX_PAIRS} pairs)` : `Gene / protein list (up to ${MAX_IDENTIFIERS} entries)`}</label><div className="collection-job-buttons"><button type="button" onClick={loadExample} disabled={busy}>Load example</button>{isPPI
+                    ? <button type="button" aria-expanded={showExamples} aria-controls="ppi-example-choices" onClick={() => setShowExamples(open => !open)}>View example results</button>
+                    : <Link className="collection-link-button" to={`/results/${limits.example_job_id}`}>View example result</Link>}</div></div>
+                {isPPI && <nav id="ppi-example-choices" hidden={!showExamples} aria-label="PPI example results">
+                    <div className="collection-job-buttons">
+                        <Link className="collection-link-button" onClick={() => setShowExamples(false)} to={`/ppi-results/${limits.ppi_example_job_id}`}>PPI example · DNA repair</Link>
+                        <Link className="collection-link-button" onClick={() => setShowExamples(false)} to={`/ppi-results/${AK2_EXAMPLE_ID}`}>Cross-linking example · AK2</Link>
+                    </div>
+                </nav>}
                 <textarea id={inputId} rows={6} placeholder={isPPI ? 'TP53-MDM2\nBRCA1\tBARD1\nP38398,O15360' : 'TP53\nBRCA1\nP04637'} value={identifiers} onChange={e => setIdentifiers(e.target.value)} required />
                 <div className="collection-upload"><label htmlFor={`${searchType}-file`}>Or upload CSV, TSV or TXT</label><input id={`${searchType}-file`} type="file" accept=".csv,.tsv,.txt,text/plain,text/csv,text/tab-separated-values" onChange={upload} />
                     {isPPI
@@ -250,7 +261,7 @@ export default function CollectionSearch({ searchType = 'batch', initialJobId = 
         </form>
         {loadError && <div className="collection-card collection-warning" role="alert"><p>{loadError}</p><p><Link to="/">Start a new search</Link> · <Link to={isPPI ? `/ppi-results/${limits.ppi_example_job_id}` : `/results/${limits.example_job_id}`}>Open the example result</Link></p></div>}
         {job && <ResultLink job={job} retentionDays={limits.result_retention_days} />}
-        {job && <div className="collection-card" aria-live="polite"><div className="collection-job-heading"><h3>{job.species} · {job.mode} network{job.pairs ? ` · ${job.pairs.length} PPIs` : ''}{job.neighbor_limit ? ` · top ${job.neighbor_limit} neighbors per ${job.neighbor_scope === 'pair' ? 'PPI' : 'protein'}` : ''}</h3><div className="collection-job-buttons"><span className="collection-status">{job.status.replaceAll('_', ' ')}</span>{job.status === 'completed' && !job.pinned && <button type="button" onClick={rerun} disabled={busy} title="Repeat this search with the same IDs, mappings, species, databases and network mode">Rerun</button>}</div></div><p>{job.progress}</p>{job.database_statuses && <div className="database-progress">{Object.entries(job.database_statuses).map(([db, state]) => <span key={db} className={state.status}><i />{LABELS[db] || db}{state.total > 0 && <small>{state.completed}/{state.total}</small>}</span>)}</div>}{duplicates > 0 && <p className="collection-note">{duplicates} duplicate {isPPI ? 'or self-pair rows skipped' : 'input rows merged'}.</p>}{job.status === 'completed' && <p className="collection-note"><Link to="/help#collection-results">How to interpret these results</Link></p>}</div>}
+        {job && <div className="collection-card" aria-live="polite"><div className="collection-job-heading"><h3>{job.job_id === AK2_EXAMPLE_ID && 'AK2 cross-linking example · '}{job.species} · {job.mode} network{job.pairs ? ` · ${job.pairs.length} PPIs` : ''}{job.neighbor_limit ? ` · top ${job.neighbor_limit} neighbors per ${job.neighbor_scope === 'pair' ? 'PPI' : 'protein'}` : ''}</h3><div className="collection-job-buttons"><span className="collection-status">{job.status.replaceAll('_', ' ')}</span>{job.status === 'completed' && !job.pinned && <button type="button" onClick={rerun} disabled={busy} title="Repeat this search with the same IDs, mappings, species, databases and network mode">Rerun</button>}</div></div><p>{job.progress}</p>{job.database_statuses && <div className="database-progress">{Object.entries(job.database_statuses).map(([db, state]) => <span key={db} className={state.status}><i />{LABELS[db] || db}{state.total > 0 && <small>{state.completed}/{state.total}</small>}</span>)}</div>}{duplicates > 0 && <p className="collection-note">{duplicates} duplicate {isPPI ? 'or self-pair rows skipped' : 'input rows merged'}.</p>}{job.status === 'completed' && <p className="collection-note"><Link to="/help#collection-results">How to interpret these results</Link></p>}</div>}
         {job?.status === 'awaiting_selection' && <div className="collection-card">
             <h3>Review ID resolution</h3><p className="collection-note">Multiple matches require a choice. Skipped and unresolved IDs stay isolated in the network.</p>
             <div className="collection-table-wrap"><table><thead><tr><th>Input</th><th>Status</th><th>UniProt mapping</th></tr></thead><tbody>{job.resolution.map(row => <tr key={row.input}><td>{row.input}<small>{row.input_type}</small></td><td>{row.status}</td><td>{row.candidates.length > 1 ? <select aria-label={`Mapping for ${row.input}`} value={choices[row.input] ?? '__choose__'} onChange={e => setChoices(current => ({ ...current, [row.input]: e.target.value || null }))}><option value="__choose__" disabled>Choose a match…</option><option value="">Skip this ID</option>{row.candidates.map(c => <option value={c.id} key={c.id}>{c.gene} · {c.id} · {c.reviewed ? 'reviewed' : 'unreviewed'}</option>)}</select> : row.candidates.length === 1 ? <>{row.candidates[0].gene} · {row.candidates[0].id}<UniProtProtein accession={row.candidates[0].id} /></> : row.error || 'No match in the selected species'}</td></tr>)}</tbody></table></div>

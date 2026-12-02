@@ -11,6 +11,9 @@ from copy import deepcopy
 from threading import BoundedSemaphore, Event, Lock
 from time import sleep, time
 from uuid import uuid4
+from pathlib import Path
+import gzip
+import json
 import logging
 import math
 import os
@@ -47,6 +50,7 @@ EXAMPLE_DATABASES = ["String", "IntAct", "BioGrid", "Corum", "HuRI", "Predictome
 # Permanent PPI example over the same module: known pairs (BRCA1–BARD1, PALB2–BRCA2,
 # RAD51–RAD51C, FANCD2–FANCI, TP53–MDM2) and pairs without evidence (RAD51C–DMC1, BARD1–XRCC3).
 PPI_EXAMPLE_JOB_ID = "ppi-example"
+AK2_EXAMPLE_JOB_ID = "ak2-cross-linking-example"
 PPI_EXAMPLE_PAIRS = [["P38398", "Q99728"], ["Q86YC2", "P51587"], ["Q06609", "O43502"], ["Q9BXW9", "Q9NVI1"],
                      ["P04637", "Q00987"], ["O43502", "Q14565"], ["Q99728", "O43542"]]
 DEFAULT_RESOLVER = None
@@ -226,6 +230,11 @@ def _load_locked(job_id):
     job = JOBS.get(job_id)
     if job is None:
         stored = get_store().load(KIND, job_id)
+        if stored is None and job_id == AK2_EXAMPLE_JOB_ID:
+            path = Path(__file__).resolve().parents[1] / "examples" / f"{AK2_EXAMPLE_JOB_ID}.json.gz"
+            with gzip.open(path, "rt", encoding="utf-8") as source:
+                stored = json.load(source)
+            get_store().save(KIND, stored, pinned=True)
         if stored is None:
             raise KeyError(job_id)
         stored.pop("expires_at", None)

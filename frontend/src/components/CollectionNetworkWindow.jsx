@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { download } from '../collection/exports'
 import CollectionNetworkCanvas from './CollectionNetworkCanvas'
+import CollectionNetworkLegend from './CollectionNetworkLegend'
 
 export default function CollectionNetworkWindow({ graph, title, appearance, onAppearanceChange, onClose, initialPositions }) {
     const dialog = useRef(null)
@@ -55,9 +56,10 @@ export default function CollectionNetworkWindow({ graph, title, appearance, onAp
                 {error && <p className="collection-error" role="alert">{error}</p>}
             </aside>
             <div className="network-window-main">
-                <div className="network-toolbar"><form onSubmit={focus}><input aria-label="Find protein in full window" placeholder="Find gene / UniProt…" value={search} onChange={event => setSearch(event.target.value)} /><button type="submit" disabled={!graph.nodes.length}>Find</button></form><div><button type="button" onClick={() => network.current.fit()}>Fit whole network</button><button type="button" onClick={() => network.current.rearrange()}>Rearrange</button><button type="button" onClick={() => setSeparated(network.current.separate())}>{separated ? 'Compact communities' : 'Separate communities'}</button></div></div>
+                <div className="network-toolbar"><form onSubmit={focus}><input aria-label="Find protein in full window" placeholder="Find gene / UniProt…" value={search} onChange={event => setSearch(event.target.value)} /><button type="submit" disabled={!graph.nodes.length}>Find</button></form><div><button type="button" onClick={() => setSeparated(network.current.fit())}>Fit whole network</button><button type="button" onClick={() => network.current.rearrange()}>Rearrange</button><button type="button" onClick={() => setSeparated(network.current.separate())}>{separated ? 'Compact communities' : 'Separate communities'}</button></div></div>
                 <div className="network-meta"><span>{graph.nodes.length.toLocaleString()} nodes</span><span>{graph.edges.length.toLocaleString()} edges</span><span>Drag nodes · Scroll to zoom</span></div>
                 <div className="network-canvas"><CollectionNetworkCanvas ref={network} graph={graph} {...appearance} initialPositions={initialPositions} onPick={setDetail} /></div>
+                <CollectionNetworkLegend graph={graph} colors={appearance.colors} />
                 <p className="network-window-detail" aria-live="polite">{detail ? detail.kind === 'node' ? `${detail.data.gene} · ${detail.data.id}` : `${detail.data.source} ↔ ${detail.data.target} · ${detail.data.databases.join(', ')}` : 'Click a protein or interaction to inspect it.'}</p>
             </div>
         </div>
