@@ -1,5 +1,6 @@
-import { useId, useRef } from 'react'
+import { useId, useRef, useState } from 'react'
 import { download } from '../collection/exports'
+import { KEY_SCORE_EXPLANATIONS } from '../collection/embeddingScores'
 
 export function EmbeddingModelPicker({ models, selected, onChange, error }) {
     const dialog = useRef(null)
@@ -39,6 +40,9 @@ export function PairEmbeddingCell({ pair, state, detailsId }) {
 
 export function PairEmbeddingDetails({ id, task, source, target }) {
     const result = task.result
+    const [showAll, setShowAll] = useState(false)
+    const keyScores = Object.entries(KEY_SCORE_EXPLANATIONS).flatMap(([metric, explanation]) =>
+        Object.entries(result.scores).filter(([name]) => name.endsWith(`.mean.${metric}`)).map(([name, value]) => ({ name, value, explanation })))
     const downloadScores = () => {
         const pairName = [source, target].map(protein => String(protein.gene || protein.id).replace(/[^a-zA-Z0-9._-]+/g, '_')).join('_')
         const meaning = metric => String(result.descriptions?.[metric] ?? '').replace(/\s+/g, ' ').trim()
@@ -48,11 +52,15 @@ export function PairEmbeddingDetails({ id, task, source, target }) {
     return <div id={id} className="pair-embedding-details">
         <h3>Embedding scores: {source.gene} ↔ {target.gene}</h3>
         <div className="collection-actions"><button type="button" onClick={downloadScores}>Download protein language model scores (TSV)</button></div>
+        <div className="collection-table-wrap"><table><thead><tr><th>Score</th><th>Value</th><th>What it means</th></tr></thead><tbody>
+            {keyScores.map(({ name, value, explanation }) => <tr key={name}><td>{name}</td><td>{Number(value).toPrecision(6)}</td><td>{explanation}</td></tr>)}
+        </tbody></table></div>
+        <div className="collection-actions"><button type="button" aria-expanded={showAll} onClick={() => setShowAll(open => !open)}>{showAll ? 'Hide more scores' : 'Show more scores'}</button></div>
         <p>{result.interpretation}</p>
         <p className="collection-note">{result.source_length} and {result.target_length} residues · Runtime: {task.runtime_seconds.toFixed(2)} s, including sequence fetching, model loading/downloads and scoring; queue time excluded.</p>
         <p className="collection-note">{Object.entries(result.model_runtime_seconds).map(([model, seconds]) => `${model}: ${seconds.toFixed(2)} s`).join(' · ')}</p>
-        <div className="collection-table-wrap"><table><thead><tr><th>Score</th><th>Value</th><th>Meaning</th></tr></thead><tbody>
+        {showAll && <div className="collection-table-wrap"><table><thead><tr><th>Score</th><th>Value</th><th>Meaning</th></tr></thead><tbody>
             {Object.entries(result.scores).map(([name, value]) => <tr key={name}><td>{name}</td><td>{Number(value).toPrecision(6)}</td><td>{result.descriptions[name]}</td></tr>)}
-        </tbody></table></div>
+        </tbody></table></div>}
     </div>
 }

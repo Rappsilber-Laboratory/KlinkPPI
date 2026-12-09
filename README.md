@@ -488,7 +488,9 @@ In an induced collection search, the unknown-pairs table includes an **Embedding
 column beside Alignment. Click the model selector in its header to open a compact
 popup, select exactly one model, and click **Done**. The selector shows the selected
 model name. Then click **Compute distances** for a pair. Expand the resulting scores
-to see each value and its explanation. Click **Download protein language model scores (TSV)** in the
+to see the two main scores (mean-pooled `cosine_similarity` and `correlation_distance`)
+with plain-language explanations; click **Show more scores** for every value and its
+technical explanation. Click **Download protein language model scores (TSV)** in the
 expanded panel to save all computed scores with the columns `metric`, `value` and
 `meaning` (the same explanation shown in the table).
 The filename uses the pair names, for example `TP53_BRCA1_plm_scores.tsv`. Results retain the models used even if the selection changes;

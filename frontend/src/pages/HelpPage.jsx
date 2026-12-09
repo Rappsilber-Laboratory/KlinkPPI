@@ -1,6 +1,7 @@
 import { useLimits } from '../lib/routing'
 import Link from '../components/Link'
 import { PageShell, Toc } from './PageShell'
+import { KEY_SCORE_EXPLANATIONS } from '../collection/embeddingScores'
 
 const SECTIONS = [
     ['overview', 'What KlinkPPI does'],
@@ -162,6 +163,12 @@ export default function HelpPage() {
                 <li><strong>Check GO</strong> — Gene Ontology terms annotated to <em>both</em> proteins in UniProt (exact term IDs, no ancestor expansion), with category and evidence code. Shared process or component terms suggest the proteins act in the same context.</li>
                 <li><strong>Align seqs</strong> — global Needleman–Wunsch/Gotoh alignment (BLOSUM62, gap open 10, extend 0.5). <em>Percent identity</em> = identical residues / all alignment columns including gaps. High identity points to paralogues, which can share partners or form hetero-oligomers. The residue view colours amino acids by property.</li>
                 <li><strong>Embedding</strong> — compares the two sequences with a protein language model (ESM-2, ESM-1b, ESM-1v or ESM-C). Each score has an explanation in the expanded panel. Cosine-type similarities are higher when the representations are closer, and distances are lower when they are closer. Use them to rank pairs within your set; there is no universal threshold.</li>
+                <li>By default the expanded panel shows the two main embedding scores (mean-pooled), each with a plain-language explanation. Click <strong>Show more scores</strong> for all scores.
+                    <ul>
+                        <li><strong>cosine_similarity</strong> — {KEY_SCORE_EXPLANATIONS.cosine_similarity}</li>
+                        <li><strong>correlation_distance</strong> — {KEY_SCORE_EXPLANATIONS.correlation_distance}</li>
+                    </ul>
+                </li>
                 <li><strong>BLAST / Foldseek / UniProt</strong> — send a protein to NCBI BLASTP, open its AlphaFold entry for a Foldseek structure search, or open its UniProt entry and read its function. External sites open only when you click.</li>
             </ul>
             <p><strong>Sequence, GO or embedding similarity does not show that two proteins interact.</strong> Use these results to prioritise pairs for experiments.</p>
