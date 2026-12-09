@@ -181,7 +181,7 @@ export default function HelpPage() {
                 <tr><td>GraphML, SIF, Cytoscape CX, JSON</td><td>Batch and PPI search</td><td>The filtered network for Cytoscape or Gephi. JSON keeps all evidence and analysis settings, while SIF keeps topology only.</td></tr>
                 <tr><td>SVG / PNG</td><td>Batch and PPI search</td><td>Publication-ready network image; use <em>Open full window</em> to adjust its appearance.</td></tr>
                 <tr><td>Analysis PDF</td><td>Batch and PPI search</td><td>Network image, settings, mapping report, coverage notes and statistics.</td></tr>
-                <tr><td>PLM scores (TSV)</td><td>Pairs with no interaction</td><td>Columns <code>metric</code> and <code>value</code> for one protein pair.</td></tr>
+                <tr><td>Protein language model scores (TSV)</td><td>Pairs with no interaction</td><td>Columns <code>metric</code>, <code>value</code> and <code>meaning</code> for one protein pair.</td></tr>
             </tbody></table>
         </section>
 

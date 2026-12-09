@@ -30,7 +30,7 @@ embedding_FW/
 # ---- Secrets and local settings ----
 .env
 .env.*
-.claude/
+old_data/
 
 # ---- OS / editor files ----
 .DS_Store

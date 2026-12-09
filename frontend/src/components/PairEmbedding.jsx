@@ -41,12 +41,13 @@ export function PairEmbeddingDetails({ id, task, source, target }) {
     const result = task.result
     const downloadScores = () => {
         const pairName = [source, target].map(protein => String(protein.gene || protein.id).replace(/[^a-zA-Z0-9._-]+/g, '_')).join('_')
-        const tsv = 'metric\tvalue\n' + Object.entries(result.scores).map(([metric, value]) => `${metric}\t${value}`).join('\n') + '\n'
+        const meaning = metric => String(result.descriptions?.[metric] ?? '').replace(/\s+/g, ' ').trim()
+        const tsv = 'metric\tvalue\tmeaning\n' + Object.entries(result.scores).map(([metric, value]) => `${metric}\t${value}\t${meaning(metric)}`).join('\n') + '\n'
         download(tsv, `${pairName}_plm_scores.tsv`, 'text/tab-separated-values;charset=utf-8')
     }
     return <div id={id} className="pair-embedding-details">
         <h3>Embedding scores: {source.gene} ↔ {target.gene}</h3>
-        <div className="collection-actions"><button type="button" onClick={downloadScores}>Download PLM scores (TSV)</button></div>
+        <div className="collection-actions"><button type="button" onClick={downloadScores}>Download protein language model scores (TSV)</button></div>
         <p>{result.interpretation}</p>
         <p className="collection-note">{result.source_length} and {result.target_length} residues · Runtime: {task.runtime_seconds.toFixed(2)} s, including sequence fetching, model loading/downloads and scoring; queue time excluded.</p>
         <p className="collection-note">{Object.entries(result.model_runtime_seconds).map(([model, seconds]) => `${model}: ${seconds.toFixed(2)} s`).join(' · ')}</p>
