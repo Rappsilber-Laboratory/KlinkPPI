@@ -34,9 +34,9 @@ const GROUPS = [
         ['GET', '/collection/jobs/{job_id}/sequence', 'UniProt sequence and FASTA of one input protein: accession.'],
         ['POST', '/collection/jobs/{job_id}/alignments', 'Queue a global pairwise alignment: {source, target}. Returns alignment_id.'],
         ['GET', '/collection/jobs/{job_id}/alignments/{alignment_id}', 'Alignment progress and result (score, identity, aligned sequences, parameters).'],
-        ['GET', '/collection/embedding-models', 'Available protein language models and the meaning of every score.', '/collection/embedding-models'],
+        ['GET', '/collection/embedding-models', 'Available protein language models, the meaning of every score (metrics) and plain-language explanations of the two key scores (key_metrics).', '/collection/embedding-models'],
         ['POST', '/collection/jobs/{job_id}/embeddings', 'Queue an embedding comparison: {source, target, models: [..]} (≤ 3 models).'],
-        ['GET', '/collection/jobs/{job_id}/embeddings/{embedding_id}', 'Queue position, progress, runtime and scores with explanations.'],
+        ['GET', '/collection/jobs/{job_id}/embeddings/{embedding_id}', 'Queue position, progress, runtime and scores with explanations (descriptions, plus key_scores in plain language).'],
     ]],
     ['UniProt protein information', [
         ['GET', '/uniprot/function', 'UniProt protein name, gene, organism and Function section with PubMed citations (as shown first on the UniProt entry page). Parameters: accession, or gene and tax_id (best match, reviewed entries first). Cached for one hour.', '/uniprot/function?accession=P04637'],

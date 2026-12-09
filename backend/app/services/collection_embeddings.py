@@ -31,6 +31,12 @@ for method in ("mean", "max"):
     pooling = "Mean of residue embeddings" if method == "mean" else "Component-wise maximum of residue embeddings"
     for metric, description in VECTOR_DESCRIPTIONS.items():
         METRICS[f"{method}.{metric}"] = f"{pooling}, then L2 normalization. {description}"
+# Plain-language explanations of the two key (mean-pooled) scores, shown first in the
+# web UI; keep in sync with frontend/src/collection/embeddingScores.js.
+KEY_METRICS = {
+    "mean.cosine_similarity": "This shows how closely the model's fingerprints of the two proteins match, based on what it learned from evolution (family, domains, conserved positions); a higher score (up to 1) means they look more evolutionarily or functionally related.",
+    "mean.correlation_distance": "This compares the same fingerprints after removing the background that all proteins share, so only what makes each protein distinctive is compared; a lower score (0 = same pattern, about 1 = unrelated) means they are more alike.",
+}
 METRICS.update({
     "residue.global_alignment": "Global alignment of residue cosine similarities with gap −0.5, divided by alignment path length; higher means stronger similarity across the full proteins.",
     "residue.local_alignment": "Best local alignment of residue cosine similarities with gap −0.5, divided by its path length; higher means a stronger matching region. Coverage is not reflected in this value.",
@@ -53,7 +59,8 @@ POOL = ThreadPoolExecutor(max_workers=int(os.environ.get("KLINKPPI_EMBEDDING_WOR
 
 
 def catalog():
-    return {"models": list(ENABLED_MODELS), "metrics": METRICS, "max_models_per_request": MAX_MODELS_PER_REQUEST,
+    return {"models": list(ENABLED_MODELS), "metrics": METRICS, "key_metrics": KEY_METRICS,
+            "max_models_per_request": MAX_MODELS_PER_REQUEST,
             "note": "Embedding similarity does not establish a protein interaction. Sequences are never truncated."}
 
 
@@ -167,8 +174,9 @@ def _run(embedding_id, tax_id):
             scores.update(score_model(left, right, model))
             runtimes[model] = perf_counter() - model_started
         descriptions = {key: METRICS[key if key.startswith('sequence.') else key.split('.', 1)[1]] for key in scores}
+        key_scores = {key: KEY_METRICS[key.split('.', 1)[1]] for key in scores if key.split('.', 1)[1] in KEY_METRICS}
         update(embedding_id, status="completed", progress="Embedding comparison complete", completed_steps=task["total_steps"],
-               result={"scores": scores, "descriptions": descriptions, "model_runtime_seconds": runtimes,
+               result={"scores": scores, "descriptions": descriptions, "key_scores": key_scores, "model_runtime_seconds": runtimes,
                        "source_length": len(left), "target_length": len(right), "normalization": "l2",
                        "interpretation": "These scores measure sequence or embedding similarity; they do not establish a protein interaction."})
     except Exception as exc:

@@ -15,7 +15,7 @@ how to call several KlinkPPI web services and parse their output:
     6. filtered network statistics GET /collection/jobs/{id}/analysis
     7. pair follow-ups            GET  /collection/jobs/{id}/shared-go
                                   POST /collection/jobs/{id}/alignments (+ polling)
-       optional PLM embeddings    POST /collection/jobs/{id}/embeddings (+ polling)
+       optional protein language model embeddings    POST /collection/jobs/{id}/embeddings (+ polling)
     8. PPI search                 POST /collection/ppi-jobs (then the job endpoints above)
                                   -> requested-pairs TSV and MITAB
 
@@ -284,8 +284,8 @@ def follow_up_pair(job_id, source, target, embedding_model=None):
                     json={"source": source, "target": target, "models": [embedding_model]})
         task = poll(f"/collection/jobs/{job_id}/embeddings/{task['embedding_id']}", done=("completed", "failed"), interval=3)
         if task["status"] == "completed":
-            key = f"{embedding_model}.mean.cosine_similarity"
-            print(f"  {key}: {task['result']['scores'].get(key)}")
+            for key, explanation in task["result"].get("key_scores", {}).items():
+                print(f"  {key}: {task['result']['scores'][key]:.4f} — {explanation}")
 
 
 # ---------------------------------------------------------------- main

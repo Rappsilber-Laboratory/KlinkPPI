@@ -17,6 +17,11 @@ class EmbeddingTests(unittest.TestCase):
                     "graph": {"nodes": [{"id": accession, "input": True} for accession in ("P04637", "P38398", "Q00987")],
                               "edges": [{"source": "P04637", "target": "Q00987"}]}}
 
+    def test_key_metric_explanations_match_frontend(self):
+        source = (Path(__file__).resolve().parents[2] / 'frontend/src/collection/embeddingScores.js').read_text(encoding='utf-8')
+        for explanation in ce.KEY_METRICS.values():
+            self.assertIn(explanation, source)
+
     def test_catalog_matches_example_models_exactly(self):
         example = Path(__file__).resolve().parents[2] / "embedding_FW/examples/test_two_seqs_mem.py"
         tree = ast.parse(example.read_text())
@@ -64,6 +69,8 @@ class EmbeddingTests(unittest.TestCase):
         self.assertEqual(result['completed_steps'], 4)
         self.assertEqual(len(result['result']['scores']), 33)
         self.assertEqual(set(result['result']['scores']), set(result['result']['descriptions']))
+        self.assertEqual(set(result['result']['key_scores']), {f'{model}.mean.{metric}' for model in ('esm2-8m', 'esm2-35m')
+                                                               for metric in ('cosine_similarity', 'correlation_distance')})
         self.assertEqual(len(result['result']['model_runtime_seconds']), 2)
         self.assertGreaterEqual(result['runtime_seconds'], 0)
         with self.assertRaises(KeyError):

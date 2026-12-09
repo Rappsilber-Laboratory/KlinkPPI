@@ -343,8 +343,10 @@ The web UI allows one model at a time. Multiple API models run sequentially on t
 server, and their scores are returned together. Large models or first-time downloads
 may need a longer polling deadline; pass `--max-wait 7200` for two hours.
 
-The example saves `{PAIR}_plm_scores.tsv` with exactly `metric` and `value` columns
-and full-precision values, matching the web download. `{PAIR}_plm_scores.json`
+The example prints the two key scores (mean-pooled `cosine_similarity` and
+`correlation_distance`) with plain-language explanations, and saves
+`{PAIR}_plm_scores.tsv` with `metric`, `value` and `meaning` columns and
+full-precision values, matching the web download. `{PAIR}_plm_scores.json`
 contains the task, scores, explanations, total runtime, and per-model runtime.
 The initial task is saved immediately; a polling failure also preserves the last
 known task in JSON. No TSV is written for a failed computation. Without
@@ -357,7 +359,8 @@ The API supports all 12 models listed in
 models are not exposed by KlinkPPI. Run setup with Python 3.12+ to install
 the bundled framework and both model backends.
 
-Call `client.embedding_models()` for supported model IDs and metric descriptions.
+Call `client.embedding_models()` for supported model IDs, metric descriptions
+(`metrics`) and plain-language explanations of the two key scores (`key_metrics`).
 For an unknown pair in a completed induced collection, call:
 
 ```python
@@ -368,6 +371,7 @@ task = client.embed_pair(
 print(task["runtime_seconds"])
 print(task["result"]["scores"])
 print(task["result"]["descriptions"])
+print(task["result"]["key_scores"])  # plain-language explanations of the key scores
 print(task["result"]["model_runtime_seconds"])
 ```
 

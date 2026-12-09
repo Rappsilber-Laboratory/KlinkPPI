@@ -1,4 +1,4 @@
-"""Compute PLM scores for an unknown pair, using one or multiple API models.
+"""Compute protein language model scores for an unknown pair, using one or multiple API models.
 
 First run without --pair-index to list unknown pairs in a saved collection.
 Then select a pair and optionally pass multiple model IDs with --models.
@@ -68,12 +68,16 @@ def main(argv=None):
                 api.export_json(error.job, json_path)
             raise
         api.export_json(task, json_path)
-        # Same two columns and full-precision values as the web UI download.
+        # Same three columns and full-precision values as the web UI download.
         tsv_path.parent.mkdir(parents=True, exist_ok=True)
         with tsv_path.open("w", encoding="utf-8", newline="") as handle:
             writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
-            writer.writerow(["metric", "value"])
-            writer.writerows(task["result"]["scores"].items())
+            writer.writerow(["metric", "value", "meaning"])
+            descriptions = task["result"]["descriptions"]
+            writer.writerows((metric, value, " ".join(descriptions.get(metric, "").split()))
+                             for metric, value in task["result"]["scores"].items())
+        for metric, explanation in task["result"].get("key_scores", {}).items():
+            print(f"{metric} = {task['result']['scores'][metric]:.4f}\n  {explanation}")
         print(f"Total runtime: {task['runtime_seconds']:.2f} s (queue time excluded)")
         for model, seconds in task["result"]["model_runtime_seconds"].items():
             print(f"  {model}: {seconds:.2f} s")

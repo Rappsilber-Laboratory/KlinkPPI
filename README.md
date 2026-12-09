@@ -543,7 +543,10 @@ API endpoints (also described in `/docs`):
   (nonempty list; defaults to `["esm2-8m"]`); returns HTTP 202 and an `embedding_id`.
 - `GET /collection/jobs/{job_id}/embeddings/{embedding_id}`: status, progress,
   completed/total steps, runtime, error, and completed `result`. The result contains
-  `scores`, `descriptions`, `model_runtime_seconds`, and sequence lengths.
+  `scores`, `descriptions` (technical), `key_scores` (plain-language explanations of
+  the mean-pooled `cosine_similarity` and `correlation_distance` per model, as shown
+  first in the web UI), `model_runtime_seconds`, and sequence lengths. The catalog
+  returns the same plain-language text in `key_metrics`.
 
 For example, using the public Python client and an existing completed collection:
 
@@ -558,6 +561,8 @@ task = client.embed_pair(
     on_progress=lambda progress: print(progress["progress"]),
 )
 print(task["runtime_seconds"])
+for score, explanation in task["result"]["key_scores"].items():
+    print(score, task["result"]["scores"][score], explanation)
 for score, value in task["result"]["scores"].items():
     print(score, value, task["result"]["descriptions"][score])
 ```
