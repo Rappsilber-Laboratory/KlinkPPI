@@ -15,6 +15,14 @@
 ![Platform](https://img.shields.io/badge/platform-Linux_%7C_macOS_%7C_Windows-FCC624?logo=linux&logoColor=black)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+<div align="center">
+
+<p>
+  <img src="https://visitor-badge.laobi.icu/badge?page_id=HKUDS.Game-Anything&style=for-the-badge&color=00d4ff" alt="Views">
+</p>
+
+</div>
+
 KlinkPPI is a web application for exploring protein-protein interaction (PPI) data across multiple sources from one interface. It combines results from `STRING`, `CORUM`, `IntAct`, `BioGRID`, `HuRI`, `Predictomes`, `Complex Portal`, `Reactome`, `SIGNOR`, `HIPPIE`, `hu.MAP 3.0`, and `MINT`, then lets users inspect and download the results in different formats.
 
 ## Features
